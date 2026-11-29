@@ -1,5 +1,6 @@
 """Tiny notes API: POST text to create a note, GET /<id> to read it."""
 import json
+import secrets
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 NOTES = {}
@@ -13,7 +14,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(413, f"notes are limited to {MAX_BYTES} bytes")
             return
         text = self.rfile.read(size).decode()
-        note_id = str(len(NOTES) + 1)
+        note_id = secrets.token_urlsafe(8)  # sequential ids let anyone enumerate every note
         NOTES[note_id] = text
         self.send_response(201)
         self.end_headers()
