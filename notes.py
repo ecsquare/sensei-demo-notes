@@ -3,11 +3,16 @@ import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 NOTES = {}
+MAX_BYTES = 10_000  # one screen of text
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        text = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        size = int(self.headers.get("Content-Length") or 0)
+        if size > MAX_BYTES:
+            self.send_error(413, f"notes are limited to {MAX_BYTES} bytes")
+            return
+        text = self.rfile.read(size).decode()
         note_id = str(len(NOTES) + 1)
         NOTES[note_id] = text
         self.send_response(201)
