@@ -31,5 +31,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({"text": note}).encode())
 
 
+    def do_DELETE(self):
+        if NOTES.pop(self.path.lstrip("/"), None) is None:
+            self.send_error(404)
+            return
+        self.send_response(204)
+        self.end_headers()
+
+
 if __name__ == "__main__":
     HTTPServer(("", 8001), Handler).serve_forever()
